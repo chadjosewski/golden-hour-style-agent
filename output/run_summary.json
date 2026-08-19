@@ -1,0 +1,88 @@
+{
+  "mode": "live",
+  "model": "claude-sonnet-4-5",
+  "started": "2026-08-19T22:14:19Z",
+  "finished": "2026-08-19T22:16:58Z",
+  "pass_score": 9,
+  "max_refine_attempts": 3,
+  "tasks": [
+    {
+      "key": "debrief_tone",
+      "violation_class": "Tone (T-rules)",
+      "status": "accepted",
+      "refine_attempts": 1,
+      "transport_failures": 0,
+      "scores": [
+        1,
+        10
+      ],
+      "violations_by_attempt": [
+        [
+          "F3",
+          "T1",
+          "T2",
+          "T3",
+          "T4"
+        ],
+        []
+      ],
+      "trip_reason": ""
+    },
+    {
+      "key": "radio_vocabulary",
+      "violation_class": "Vocabulary (V-rules)",
+      "status": "accepted",
+      "refine_attempts": 1,
+      "transport_failures": 0,
+      "scores": [
+        2,
+        10
+      ],
+      "violations_by_attempt": [
+        [
+          "F2",
+          "P2",
+          "T1",
+          "T4",
+          "V1",
+          "V2"
+        ],
+        []
+      ],
+      "trip_reason": ""
+    },
+    {
+      "key": "methane_format",
+      "violation_class": "Formatting/length (F-rules)",
+      "status": "accepted",
+      "refine_attempts": 1,
+      "transport_failures": 0,
+      "scores": [
+        2,
+        10
+      ],
+      "violations_by_attempt": [
+        [
+          "F1",
+          "F4",
+          "P2",
+          "T1"
+        ],
+        []
+      ],
+      "trip_reason": ""
+    }
+  ],
+  "totals": {
+    "tasks_run": 3,
+    "accepted": 3,
+    "escalated": 0,
+    "drafts_evaluated": 6,
+    "generator_calls": 3,
+    "evaluator_calls": 6,
+    "refiner_calls": 3
+  },
+  "aborted": false,
+  "abort_reason": "",
+  "skipped_tasks": []
+}

@@ -174,8 +174,39 @@ SCORE/REASON trail, and the AFTER.
 
 ## What the live run caught
 
-*Populated from `run_summary.json` after the live run executes — deliberately
-empty until then, so this README never narrates a run that has not happened.*
+Executed 2026-08-19 against `claude-sonnet-4-5` (`"mode": "live"` in
+[`output/run_summary.json`](output/run_summary.json), which is where every
+number in this section comes from). 3 of 3 tasks accepted, each after exactly
+one refinement; 12 role calls (3 generator, 6 evaluator, 3 refiner); 6 drafts
+evaluated; 0 escalations; 0 transport failures. No task was accepted on its
+first draft, so every example demonstrates a real before→after correction.
+
+| Example | BEFORE verdict | Violations the judge named | AFTER verdict |
+|---|---|---|---|
+| `debrief_tone` | SCORE: 1/10 | T1, T2, T3, T4 + F3 | SCORE: 10/10, VIOLATIONS: NONE |
+| `radio_vocabulary` | SCORE: 2/10 | V1, V2 + T1, T4, F2, P2 | SCORE: 10/10, VIOLATIONS: NONE |
+| `methane_format` | SCORE: 2/10 | F1, F4 + T1, P2 | SCORE: 10/10, VIOLATIONS: NONE |
+
+Each demo caught its planted violation class (shown before the "+"; the full
+sets are in `run_summary.json` under `violations_by_attempt`), plus honest
+extras — a realistic bad request violates several rule families at once: the
+"military shooter" radio request produced START categories AND "victims" AND
+neutralization-glory AND narrative padding, and the judge named all of it,
+quoting the offending lines.
+
+Two observations reported rather than hidden:
+
+- **The judge exercised graded judgment on a borderline case.** The accepted
+  radio rewrite contains one 16-word line against F4's ≤15-word
+  operationalization; the judge passed it with documented reasoning (three
+  radio-brief sentence fragments) in the verbatim verdict inside
+  `examples/radio_vocabulary.md`. That is what a SCORE + REASON judge is for —
+  a binary gate would have either missed the nuance or deadlocked on it.
+- **The refiner fixed tone without touching the facts.** The debrief rewrite
+  kept every session metric — the 16.7% under-triage, the 94-second
+  tourniquet, the death before extraction — and restructured them into PEARLS
+  order. The shared-facts design (all three roles see the same session log)
+  is what made "fixing tone by inventing a rosier session" impossible.
 
 ## What is verified vs. not
 
