@@ -196,12 +196,16 @@ quoting the offending lines.
 
 Two observations reported rather than hidden:
 
-- **The judge exercised graded judgment on a borderline case.** The accepted
-  radio rewrite contains one 16-word line against F4's ≤15-word
-  operationalization; the judge passed it with documented reasoning (three
-  radio-brief sentence fragments) in the verbatim verdict inside
-  `examples/radio_vocabulary.md`. That is what a SCORE + REASON judge is for —
-  a binary gate would have either missed the nuance or deadlocked on it.
+- **The judge is a model, and the artifacts prove it warts-and-all.** The
+  accepted radio rewrite contains one line over F4's ≤15-word
+  operationalization, and the judge's verbatim verdict in
+  `examples/radio_vocabulary.md` is self-contradictory about it: it claims
+  every line is "well under the 15-word limit" while itself counting the
+  longest at 16 words — and that count measures a truncated substring of the
+  line at that. The verdict ships verbatim anyway. A judge verdict is a model
+  judgment, not ground truth; that is why every verdict is committed for a
+  human to audit, and why the gate demands SCORE + REASON rather than a
+  binary that would have hidden the contradiction entirely.
 - **The refiner fixed tone without touching the facts.** The debrief rewrite
   kept every session metric — the 16.7% under-triage, the 94-second
   tourniquet, the death before extraction — and restructured them into PEARLS

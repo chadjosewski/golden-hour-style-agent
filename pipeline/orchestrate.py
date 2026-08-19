@@ -131,7 +131,7 @@ def _with_transport_retries(state: ItemBreakerState, log: list[str], stage: str,
             # rewrite's evaluator call fired the attempt-budget content rule
             # — a false reason about a draft the judge never saw.)
             if state.transport_failures >= breaker.MAX_TRANSPORT_FAILURES:
-                trip, reason = should_trip(state)
+                _, reason = should_trip(state)
                 raise _ItemEscalation(reason) from exc
 
 
