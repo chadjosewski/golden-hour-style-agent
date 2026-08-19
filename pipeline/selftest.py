@@ -16,6 +16,9 @@ Run:  uv run python -m pipeline --selftest
 
 from __future__ import annotations
 
+import contextlib
+import fnmatch
+import io
 import os
 import re
 from pathlib import Path
@@ -98,7 +101,10 @@ def _guide_citations():
         )
 
 
-@check("1d. Every cited GDD file exists verbatim in knowledge_base/")
+@check(
+    "1d. Every cited GDD file exists in knowledge_base/ (verbatim provenance "
+    "pinned in PROVENANCE.md)"
+)
 def _guide_sources_exist():
     block = load_rules_block()
     cited = set(re.findall(r"`([a-z\-]+\.md)`", block))
@@ -148,6 +154,17 @@ def _verdict_happy():
         "SCORE: [10/10]\nREASON: VIOLATIONS: NONE. Ship it.", _KNOWN
     )
     expect(verdict.violated == frozenset(), "NONE should parse to empty set")
+    verdict = parse_verdict(
+        "SCORE: 0/10\nREASON: VIOLATIONS: T2, V1. Maximally awful.", _KNOWN
+    )
+    expect(verdict.score == 0, "Score 0 should parse — an unambiguous fail")
+    verdict = parse_verdict(
+        "SCORE: 5/10\nREASON: VIOLATIONS: t2, v1. Both broken.", _KNOWN
+    )
+    expect(
+        verdict.violated == frozenset({"T2", "V1"}),
+        f"Lowercase rule IDs should parse uppercased, got {sorted(verdict.violated)}",
+    )
 
 
 @check("2b. Violated rule IDs are extracted exactly, order-independent")
@@ -178,12 +195,18 @@ def _verdict_prose_ids():
 def _verdict_malformed():
     cases = {
         "no score": "REASON: VIOLATIONS: NONE. Fine.",
-        "score out of range (0)": "SCORE: 0/10\nREASON: VIOLATIONS: NONE. x",
         "score out of range (11)": "SCORE: 11/10\nREASON: VIOLATIONS: NONE. x",
         "no reason": "SCORE: 5/10",
         "no violations list": "SCORE: 5/10\nREASON: it is bad.",
         "unknown rule id": "SCORE: 5/10\nREASON: VIOLATIONS: Q7. Bad.",
         "gibberish violations": "SCORE: 5/10\nREASON: VIOLATIONS: banana. Bad.",
+        "NONE list naming a rule ID (self-contradictory)": (
+            "SCORE: 9/10\nREASON: VIOLATIONS: NONE, though F4 is borderline "
+            "at 16 words."
+        ),
+        "violations capture stops at first period, leaving nothing": (
+            "SCORE: 4/10\nREASON: VIOLATIONS: ...T2 is broken."
+        ),
     }
     for label, raw in cases.items():
         try:
@@ -230,9 +253,11 @@ def _passing():
 
 @check("3b. Transport trips at the budget, before any content rule")
 def _trip_transport():
-    trip, reason = should_trip(_state(transport_failures=2))
-    expect(trip, "Should trip at 2 transport failures")
+    trip, reason = should_trip(_state(transport_failures=3))
+    expect(trip, "Should trip at 3 transport failures")
     expect(reason.startswith(breaker.TRANSPORT_TRIP_PREFIX), reason)
+    trip, _ = should_trip(_state(transport_failures=2))
+    expect(not trip, "2 transport failures should not trip the budget")
 
 
 @check("3c. Attempt budget trips at 3")
@@ -267,30 +292,49 @@ def _trip_regression():
     expect(trip and "regression" in reason, reason or "no trip")
 
 
-@check("3f. RunBreaker: needs 2 items, distinguishes transport from content")
+@check("3f. RunBreaker: needs 3 items, distinguishes transport from content")
 def _run_breaker():
-    rb = RunBreaker()
-    rb.record(escalated=True, trip_reason="transport failure: x")
-    abort, _ = rb.should_abort_run()
-    expect(not abort, "One item must never abort the run")
-
+    # (a) 2 recorded transport escalations — below the 3-item floor, no abort.
     rb = RunBreaker()
     rb.record(escalated=True, trip_reason="transport failure: x")
     rb.record(escalated=True, trip_reason="transport failure: y")
+    abort, _ = rb.should_abort_run()
+    expect(not abort, "2 completed items must never abort the run (below the floor)")
+
+    # (b) 3 transport escalations — abort, API-key-style message.
+    rb = RunBreaker()
+    rb.record(escalated=True, trip_reason="transport failure: x")
+    rb.record(escalated=True, trip_reason="transport failure: y")
+    rb.record(escalated=True, trip_reason="transport failure: z")
     abort, reason = rb.should_abort_run()
     expect(abort and "API key" in reason, reason or "no abort")
 
+    # (c) 2 transport + 1 content-escalated — abort, "two unrelated reasons".
     rb = RunBreaker()
-    rb.record(escalated=True, trip_reason="attempt budget exhausted: …")
+    rb.record(escalated=True, trip_reason="transport failure: x")
     rb.record(escalated=True, trip_reason="transport failure: y")
+    rb.record(escalated=True, trip_reason="attempt budget exhausted: …")
     abort, reason = rb.should_abort_run()
     expect(abort and "two unrelated reasons" in reason, reason or "no abort")
 
+    # (d) 2 content-escalated + 1 accepted (67% > 50%) — plain majority message.
     rb = RunBreaker()
-    rb.record(escalated=False)
     rb.record(escalated=True, trip_reason="attempt budget exhausted: …")
+    rb.record(escalated=True, trip_reason="attempt budget exhausted: …")
+    rb.record(escalated=False)
+    abort, reason = rb.should_abort_run()
+    expect(
+        abort and "A majority of items failing" in reason,
+        reason or "no abort",
+    )
+
+    # (e) 1 escalated + 2 accepted (33%) — below the 50% tolerance, no abort.
+    rb = RunBreaker()
+    rb.record(escalated=True, trip_reason="attempt budget exhausted: …")
+    rb.record(escalated=False)
+    rb.record(escalated=False)
     abort, _ = rb.should_abort_run()
-    expect(not abort, "1 of 2 (50%) is at, not above, the tolerance")
+    expect(not abort, "1 of 3 (33%) is below the 50% tolerance")
 
 
 # =========================================================================
@@ -473,7 +517,11 @@ def _cli_task_choices():
     args = parser.parse_args(["--task", TASKS[0].key])
     expect(args.task == [TASKS[0].key], "Known key should parse")
     try:
-        parser.parse_args(["--task", "nope"])
+        # argparse prints its own usage/error to stderr on a rejected choice;
+        # this rejection is deliberate, so swallow it rather than let it
+        # print into an otherwise-passing self-test run.
+        with contextlib.redirect_stderr(io.StringIO()):
+            parser.parse_args(["--task", "nope"])
     except SystemExit:
         return
     raise AssertionError("Unknown task key should be rejected by argparse")
@@ -495,6 +543,21 @@ def _readme_counts():
     expect(
         f"{len(TASKS)} demonstration tasks" in readme,
         f"README must state the derived task count ({len(TASKS)} demonstration tasks)",
+    )
+
+    guide_text = (REPO_ROOT / "STYLE_GUIDE.md").read_text(encoding="utf-8")
+    coverage_start = guide_text.find("## Constraint-type coverage")
+    expect(
+        coverage_start != -1,
+        "STYLE_GUIDE.md has no '## Constraint-type coverage' section",
+    )
+    table = guide_text[coverage_start:]
+    rows = [line for line in table.splitlines() if line.startswith("|")]
+    constraint_type_count = len(rows) - 2  # minus header row and separator row
+    expect(
+        f"{constraint_type_count} constraint types" in readme,
+        "README must state the derived constraint-type count "
+        f"({constraint_type_count} constraint types)",
     )
 
 
@@ -522,14 +585,23 @@ def _readme_pipeline_sentence():
 
 @check("8c. output/ is not gitignored — the run artifacts are the evidence")
 def _output_committable():
+    # Pattern-variant-proof: "/output/", "output/*" and "output/**" all
+    # exclude the evidence just as effectively as a bare "output" line, so
+    # every non-comment pattern is matched against real output/ paths rather
+    # than compared to one literal string.
     gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
+    probes = ("output", "output/", "output/probe.md", "output/examples/probe.md")
     for line in gitignore.splitlines():
-        stripped = line.strip().rstrip("/")
-        expect(
-            stripped != "output",
-            ".gitignore excludes output/ — the graded evidence would be "
-            "uncommittable",
-        )
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        pattern = stripped.lstrip("/")
+        for probe in probes:
+            expect(
+                not fnmatch.fnmatch(probe, pattern),
+                ".gitignore excludes output/ — the graded evidence would be "
+                "uncommittable",
+            )
 
 
 @check("8d. .env.example exists and never a real key")

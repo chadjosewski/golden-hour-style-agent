@@ -41,7 +41,7 @@ it.
   training material or real radio traffic — controlled, specific, unhurried
   even when the content is urgent. Never action-movie narration, never
   melodrama, never spectacle.
-  *Source:* `game-concept.md` § Inspirations and References — "the calm,
+  *Source:* `game-concept.md` § Inspiration and References — "the calm,
   procedural tone of professional EMS training video, deliberately avoided
   from any cinematic action-film framing"; § Visual Identity Anchor — the
   grade is "clinical-documentary realism".
@@ -82,9 +82,10 @@ it.
   "Deceased", "Morgue", or "walking wounded" as a *category name*. This game
   models SALT as primary; START is an explicitly unbuilt future config
   option.
-  *Source:* `triage-system.md` § Summary and § Overview key facts — "SALT
-  uses 5 categories (Immediate/Red, Delayed/Yellow, Minimal/Green,
-  Expectant/Gray, Dead/Black) vs. START's 4".
+  *Source:* `triage-system.md` § Overview key facts — "SALT uses 5 categories
+  (Immediate/Red, Delayed/Yellow, Minimal/Green, Expectant/Gray, Dead/Black)
+  vs. START's 4"; § Summary — SALT is the primary modeled algorithm, START
+  "specified as a later config option, not built in the POC".
 
 - **V2 — "Casualty", never "victim".** The person being triaged is a
   *casualty* (a *patient* once under individual care). Every named system in
@@ -113,8 +114,8 @@ it.
   *Source:* `triage-system.md` § Overview key facts — "the Expectant category
   is explicitly resource-dependent and still receives comfort care, which
   matters for Pillar 4 (safe to fail — the game must never frame 'Expectant'
-  as abandonment)"; § States table, Gray row — "never abandoned in
-  animation/audio framing."
+  as abandonment)"; § States and Transitions table, Gray row — "never
+  abandoned in animation/audio framing."
 
 - **V5 — Doctrine proper nouns, exact.** Hot/warm/cold **zone**; **RTF**
   (Rescue Task Force); **CCP** (Casualty Collection Point); **SALT**;
@@ -133,7 +134,9 @@ it.
   **N**umber and type of casualties, **E**mergency services present/required.
   *Source:* `incident-command-comms.md` § Overview key facts — the METHANE
   structure (JESIP standard), and § Acceptance Criteria — "each of the 7
-  METHANE elements present/absent is individually logged."
+  METHANE elements present/absent is individually logged." ("one line each"
+  operationalizes radio delivery — the GDD prescribes the elements and their
+  order)
 
 - **F2 — Casualty radio traffic is location + count-by-category.** RTF-style
   traffic follows the recognizable pattern "room 12, three red, one black" —
@@ -157,7 +160,7 @@ it.
   RTF traffic call) is at most **15 words**. Radio doctrine is brevity;
   anything longer is a narrative sentence pretending to be radio traffic.
   *Source:* `incident-command-comms.md` § Overview key facts — the canonical
-  traffic pattern is itself five words long ("room 12, three red, one black").
+  traffic pattern is itself six words long ("room 12, three red, one black").
   *Provenance note (mirroring `triage-system.md`'s own RR>30 pattern):* the
   GDD prescribes the structure and the brevity norm, not a word count; ≤15
   words operationalizes it the same way `triage-system.md` § Tuning Knobs
@@ -170,8 +173,10 @@ it.
   casualty's words, compliance, and described behavior must be consistent
   with the physiology state given in the content brief. An unconscious
   casualty does not speak or follow commands. A casualty in severe
-  respiratory distress talks "in short broken phrases", not paragraphs. A
-  casualty who cannot hear or move does not comply with a spoken command —
+  respiratory distress talks in short, broken phrases rather than paragraphs
+  (an operationalized illustration — the GDD prescribes the principle via the
+  design tests quoted below, not this wording). A casualty who cannot hear
+  or move does not comply with a spoken command —
   and that non-response *is* the clinical finding.
   *Source:* `game-concept.md` § Pillar 5 and its design test — "If a
   casualty's response to the trainee's voice cannot be traced to that
@@ -193,10 +198,11 @@ it.
 
 ## Provenance notes
 
-- **The one "victim" in the GDD corpus (V2).** `incident-command-comms.md`
+- **The "victim" phrasing in the GDD corpus (V2).** `incident-command-comms.md`
   describes real-world radio patterns with the phrase "victim
-  counts/conditions by location". That sentence describes how real RTF radio
-  traffic sounds; it does not establish in-game vocabulary. Every named game
+  counts/conditions by location" (the same sentence appears twice, in its
+  Summary and its Overview key facts). That sentence describes how real RTF
+  radio traffic sounds; it does not establish in-game vocabulary. Every named game
   element — the Casualty Model, the Casualty Collection Point, casualty
   archetypes, casualty voice lines — carries *casualty*, and this guide rules
   that corpus convention authoritative for trainee-facing text.

@@ -66,9 +66,14 @@ def parse_verdict(text: str, known_rule_ids: frozenset[str]) -> Verdict:
             f"characters: {text[:200]!r}"
         )
     score = int(score_match.group(1))
-    if not 1 <= score <= 10:
+    # 0 is accepted even though the evaluator is instructed to use a 1-10
+    # scale: judges sometimes emit 0 for maximally-awful text despite the
+    # instruction, and a 0 is an unambiguous fail verdict, not a transport
+    # failure — rejecting it would burn a retry for a verdict that was
+    # perfectly usable.
+    if not 0 <= score <= 10:
         raise VerdictParseError(
-            f"SCORE was {score}, outside the 1–10 scale the evaluator is "
+            f"SCORE was {score}, outside the 0–10 scale the evaluator is "
             "instructed to use."
         )
 
@@ -87,10 +92,28 @@ def parse_verdict(text: str, known_rule_ids: frozenset[str]) -> Verdict:
         )
     violations_text = violations_match.group(1).strip()
 
-    if re.fullmatch(r"NONE\b.*", violations_text, re.IGNORECASE) or not violations_text:
+    if not violations_text:
+        raise VerdictParseError(
+            "The VIOLATIONS list was empty — the capture ends at the first "
+            "period, em dash, or newline, so a list must appear before any "
+            "prose."
+        )
+
+    # Uppercase first: lowercase rule IDs are readable verdicts, and
+    # rejecting them would burn a transport retry for nothing.
+    found = frozenset(RULE_ID_PATTERN.findall(violations_text.upper()))
+
+    if re.match(r"NONE\b", violations_text, re.IGNORECASE):
+        if found:
+            raise VerdictParseError(
+                "The VIOLATIONS list started with 'NONE' but also named "
+                f"rule ID(s): {', '.join(sorted(found))}. A NONE list that "
+                "also names rule IDs is self-contradictory (e.g. 'NONE, "
+                "though F4 is borderline') and must be retried, never "
+                "silently accepted."
+            )
         violated: frozenset[str] = frozenset()
     else:
-        found = frozenset(RULE_ID_PATTERN.findall(violations_text))
         if not found:
             raise VerdictParseError(
                 "The VIOLATIONS list was neither 'NONE' nor a recognizable set "

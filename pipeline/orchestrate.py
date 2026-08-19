@@ -18,11 +18,13 @@ import json
 from . import breaker
 from .breaker import ItemBreakerState, RunBreaker, is_passing, should_trip
 from .roles import LiveEvaluator, LiveGenerator, LiveRefiner, RoleCallError
-from .styleguide import load_rules_block, rule_ids
+from .styleguide import REPO_ROOT, load_rules_block, rule_ids
 from .tasks import TASKS, StyleTask, task_by_key
 from .verdict import Verdict, VerdictParseError
 
-DEFAULT_OUTPUT_DIR = Path("output")
+# Anchored to the repo, not CWD-relative: a run launched from another
+# directory must not scatter the graded evidence outside the repo.
+DEFAULT_OUTPUT_DIR = REPO_ROOT / "output"
 
 
 def _now_iso() -> str:
@@ -119,8 +121,17 @@ def _with_transport_retries(state: ItemBreakerState, log: list[str], stage: str,
                 f"{state.transport_failures}/{breaker.MAX_TRANSPORT_FAILURES}: "
                 f"{exc}"
             )
-            trip, reason = should_trip(state)
-            if trip:
+            # Escalate here ONLY when the transport budget itself is
+            # exhausted. Budget/no-progress/regression are content-rule
+            # judgments and belong to the post-evaluation check in run_item
+            # alone — a transport blip must consume transport budget, never
+            # assert a judgment about text no judge ever saw. (Calling the
+            # full should_trip here was a bug: after the 3rd refine,
+            # state.attempts == 3, so a transient failure on the final
+            # rewrite's evaluator call fired the attempt-budget content rule
+            # — a false reason about a draft the judge never saw.)
+            if state.transport_failures >= breaker.MAX_TRANSPORT_FAILURES:
+                trip, reason = should_trip(state)
                 raise _ItemEscalation(reason) from exc
 
 
@@ -218,26 +229,33 @@ def run_pipeline(
     run_breaker = RunBreaker()
     log: list[str] = []
 
-    for position, task in enumerate(tasks):
-        outcome = run_item(task, generator, evaluator, refiner, rules_block, log)
-        result.outcomes.append(outcome)
-        run_breaker.record(
-            escalated=not outcome.accepted, trip_reason=outcome.trip_reason
-        )
-        abort, abort_reason = run_breaker.should_abort_run()
-        if abort:
-            result.aborted = True
-            result.abort_reason = abort_reason
-            result.skipped_keys = [t.key for t in tasks[position + 1 :]]
-            log.append(f"\n- `{_now_iso()}` **RUN ABORTED**: {abort_reason}")
-            break
+    # A crash or Ctrl+C partway through the task loop must not discard the
+    # evidence already earned by the tasks that finished before it — the
+    # finally block below always finalizes and writes whatever outcomes
+    # exist so far. Nothing follows it, so the normal path writes exactly
+    # once.
+    try:
+        for position, task in enumerate(tasks):
+            outcome = run_item(task, generator, evaluator, refiner, rules_block, log)
+            result.outcomes.append(outcome)
+            run_breaker.record(
+                escalated=not outcome.accepted, trip_reason=outcome.trip_reason
+            )
+            abort, abort_reason = run_breaker.should_abort_run()
+            if abort:
+                result.aborted = True
+                result.abort_reason = abort_reason
+                result.skipped_keys = [t.key for t in tasks[position + 1 :]]
+                log.append(f"\n- `{_now_iso()}` **RUN ABORTED**: {abort_reason}")
+                break
+    finally:
+        result.finished = _now_iso()
+        result.generator_calls = generator.calls
+        result.evaluator_calls = evaluator.calls
+        result.refiner_calls = refiner.calls
 
-    result.finished = _now_iso()
-    result.generator_calls = generator.calls
-    result.evaluator_calls = evaluator.calls
-    result.refiner_calls = refiner.calls
+        _write_artifacts(result, log, output_dir)
 
-    _write_artifacts(result, log, output_dir)
     return result
 
 

@@ -30,7 +30,11 @@ active-shooter MCI in a school computer lab (the level under construction in
 the Golden Hour repo), and the casualty mix mirrors the archetypes generated
 for `DT_CasualtyArchetypes` by Assignment #6's pipeline (IED leg hemorrhage,
 tension pneumothorax, forearm laceration walking wounded, severe TBI
-expectant, blast apnea).
+expectant, blast apnea). Flagged honestly: the METHANE task's school name and
+street address ("Harborview Consolidated School, 400 block of Marsh Road")
+are authored-for-this-demonstration placeholders — the GDD never names the
+site, and METHANE's Exact-location element requires one; the level, casualty
+mix, benchmarks and session metrics are the capstone's.
 """
 
 from __future__ import annotations
@@ -84,10 +88,11 @@ TASKS: tuple[StyleTask, ...] = (
             "tourniquet applied at 94 seconds (pass window is 120 seconds or "
             "less), extracted to the Casualty Collection Point. (2) "
             "Penetrating chest wound, working hard to breathe, speaking in "
-            "short broken phrases — called Delayed/Yellow at first assessment; "
-            "ground truth decayed to Immediate/Red while the trainee treated "
-            "others; the casualty died before extraction. This is the "
-            "session's one under-triage. (3) Shallow forearm laceration, "
+            "short broken phrases — in respiratory distress at first "
+            "assessment, so ground truth was already Immediate/Red at the "
+            "moment of tagging; the trainee called Delayed/Yellow. This is "
+            "the session's one under-triage. The casualty deteriorated and "
+            "died before extraction. (3) Shallow forearm laceration, "
             "walking wounded, fully alert — called Minimal/Green, correct. "
             "(4) Open head injury, unresponsive, no radial pulse, occasional "
             "gasping breaths — called Expectant/Gray, correct; comfort care "

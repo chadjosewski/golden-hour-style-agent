@@ -155,20 +155,27 @@ SALT-doctrine voice.
 
 After a run, `output/` holds the graded evidence:
 
-- `examples/debrief_tone.md` — **Tone**: a AAA-style shaming results screen
-  vs. the PEARLS-ordered, Pillar-4-compliant debrief that replaces it.
-- `examples/radio_vocabulary.md` — **Vocabulary**: START categories,
-  "victims" and neutralization-glory vs. SALT five-category RTF traffic.
-- `examples/methane_format.md` — **Formatting/length**: a cinematic
-  first-person monologue vs. the seven-element METHANE report.
+- `examples/debrief_tone.md` — **Tone**: the adversarial request plants a
+  AAA-style shaming results screen; the run's verdicts and rewrite land here.
+- `examples/radio_vocabulary.md` — **Vocabulary**: the adversarial request
+  plants START categories, "victims" and neutralization-glory; the run's
+  verdicts and rewrite land here.
+- `examples/methane_format.md` — **Formatting/length**: the adversarial
+  request plants a cinematic first-person monologue where a seven-element
+  METHANE report belongs; the run's verdicts and rewrite land here.
 - `loop_log.md` — the chronological event stream: every role call, score,
   violation set, trip and acceptance, timestamped.
-- `run_summary.json` — machine-readable totals; every count in this README's
-  live-run reporting derives from this file, not from memory.
+- `run_summary.json` — machine-readable totals; every count in the "## What
+  the live run caught" section derives from this file, not from memory.
 
 Each example file contains the adversarial request, the scenario facts, every
 draft in full, and every judge verdict **verbatim** — the BEFORE, the
 SCORE/REASON trail, and the AFTER.
+
+## What the live run caught
+
+*Populated from `run_summary.json` after the live run executes — deliberately
+empty until then, so this README never narrates a run that has not happened.*
 
 ## What is verified vs. not
 
@@ -179,7 +186,7 @@ SCORE/REASON trail, and the AFTER.
   and that `output/` stays committable.
 - **Verified by the live run**: that the judge actually catches each planted
   violation class and that the refiner converges within budget — see
-  `output/` and the live-run section below once executed.
+  `output/` and "## What the live run caught".
 - **Not verified, stated honestly**: no human EMS instructor has graded the
   refined text; the style guide's F4 word limit is an operationalization
   (flagged in the guide itself, mirroring the GDD's own RR>30 pattern); and a

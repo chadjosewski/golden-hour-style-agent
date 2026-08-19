@@ -3,7 +3,10 @@
 Every file in this directory is a **verbatim, unedited copy** of a Game Design
 Document from the Golden Hour capstone repository. Nothing was summarized,
 excerpted, or rewritten — the style guide cites these files, and a grader can
-diff them against the source.
+diff them against the source. The working-tree copies carry Windows line
+endings; the committed git blobs are LF-normalized and match the source
+commit byte-for-byte — diff with `--strip-trailing-cr`, or compare git blob
+hashes.
 
 | Field | Value |
 |-------|-------|

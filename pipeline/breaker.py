@@ -42,7 +42,11 @@ from .verdict import Verdict
 PASS_SCORE = 9
 
 MAX_REFINE_ATTEMPTS = 3
-MAX_TRANSPORT_FAILURES = 2  # role calls that returned nothing usable, per item
+# An item's lifetime spans ~8 role calls in a one-shot graded run; the SDK's
+# internal retries soften transport errors but not contract violations, and
+# 2 was tight enough that one rate-limit blip plus one malformed judge reply
+# would forfeit a graded example.
+MAX_TRANSPORT_FAILURES = 3  # role calls that returned nothing usable, per item
 TRIP_ON_NO_PROGRESS = True  # same violation set on two consecutive attempts
 TRIP_ON_REGRESSION = True  # violation count grew vs the previous attempt
 RUN_ABORT_ESCALATION_RATIO = 0.5
@@ -206,11 +210,14 @@ class RunBreaker:
     def should_abort_run(self) -> tuple[bool, str]:
         """Return (abort, human-readable reason).
 
-        Requires at least 2 completed items before it can fire: aborting a run
-        because its single first item escalated would make one hard piece of
-        text look like a systemic failure.
+        Requires at least 3 completed items before it can fire: aborting a run
+        because one or two early items escalated would make a small handful
+        of hard pieces of text look like a systemic failure. At this repo's
+        default 3-task size an earlier abort could only skip the final graded
+        demonstration while each item's own breaker already bounds its cost;
+        the run-level verdict still lands in the summary and the exit code.
         """
-        if self.completed < 2:
+        if self.completed < 3:
             return (False, "")
         if self.escalation_ratio <= RUN_ABORT_ESCALATION_RATIO:
             return (False, "")

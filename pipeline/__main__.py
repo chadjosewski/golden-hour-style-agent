@@ -129,6 +129,14 @@ def main(argv: list[str] | None = None) -> int:
         "role call(s)"
     )
     print(f"Outputs written to {args.out}")
+    for outcome in run.outcomes:
+        if outcome.accepted and outcome.attempts == 0:
+            print("")
+            print(
+                f"WARNING: examples/{outcome.task.key}.md was accepted on the "
+                "FIRST draft — it demonstrates no correction. The assignment "
+                "grades the before→after fix; rerun before submitting."
+            )
     if run.escalated:
         print("")
         print(
