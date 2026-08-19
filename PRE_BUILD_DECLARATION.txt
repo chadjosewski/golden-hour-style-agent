@@ -1,0 +1,22 @@
+Game: Golden Hour — VR mass-casualty triage trainer (Unreal 5.8).
+
+1. Content type: trainee-facing text — end-of-scenario debrief summaries,
+RTF casualty-report radio traffic, the METHANE dispatch report, casualty
+voice lines. The POC generates this text with models (the Assignment #4
+pipeline and successors); nothing currently checks its voice.
+
+2. GDD rule: the text style guide distilled in STYLE_GUIDE.md from five
+GDDs — clinical-documentary tone that never punishes or shames (Pillar 4),
+SALT's five categories and MARCH's unblurred tiers as vocabulary, METHANE/
+PEARLS/radio-brevity formatting, and physiology-consistent casualty speech
+(Pillars 1, 2 and 5). Tone is not decidable the way SALT is, so unlike
+Assignment #6 the evaluator is an LLM judge returning SCORE + REASON.
+
+3. Failure: negative training transfer. A radio VO line that drills START's
+four categories into a SALT-trained cohort reads fine, records fine, and
+ships fine — then a trainee calls "Minor" on a real incident where the
+receiving system speaks SALT. A debrief line that shames a working paramedic
+("YOU LOST HIM") violates the duty-of-care scaffolding the game promises its
+department customers. Both defects are invisible in QA — the text is fluent,
+spelled correctly, and factually consistent — and only surface as harm in
+the field. That is exactly the class of defect a style gate exists to stop.
