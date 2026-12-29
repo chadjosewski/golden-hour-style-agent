@@ -9,9 +9,9 @@ pass/fail — and the Refiner rewrites rejected text automatically until the
 judge accepts it or a circuit breaker escalates to a human.
 
 Built for **ELVTR "Multi-Agent AI for Game Development", Assignment #7**.
-Sibling repos: [`golden-hour-agent-crew`](https://github.com/cjosewski/golden-hour-agent-crew) (A#3),
-[`golden-hour-goal-agent`](https://github.com/cjosewski/golden-hour-goal-agent) (A#5),
-[`golden-hour-ger-pipeline`](https://github.com/cjosewski/golden-hour-ger-pipeline) (A#6).
+Sibling repos: [`golden-hour-agent-crew`](https://github.com/chadjosewski/golden-hour-agent-crew) (A#3),
+[`golden-hour-goal-agent`](https://github.com/chadjosewski/golden-hour-goal-agent) (A#5),
+[`golden-hour-ger-pipeline`](https://github.com/chadjosewski/golden-hour-ger-pipeline) (A#6).
 
 ## Rubric map
 
