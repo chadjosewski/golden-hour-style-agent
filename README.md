@@ -13,6 +13,13 @@ Sibling repos: [`golden-hour-agent-crew`](https://github.com/chadjosewski/golden
 [`golden-hour-goal-agent`](https://github.com/chadjosewski/golden-hour-goal-agent) (A#5),
 [`golden-hour-ger-pipeline`](https://github.com/chadjosewski/golden-hour-ger-pipeline) (A#6).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/style-dark.svg">
+  <img alt="Bar chart of the judge score for three tasks: debrief tone 1 then 10, radio vocabulary 2 then 10, METHANE report 2 then 10, against a pass mark of 9." src="docs/charts/style-light.svg" width="800">
+</picture>
+
+*From [`output/run_summary.json`](output/run_summary.json): each first draft failed, each was accepted after exactly one refinement. The judge is a model; its verdicts are committed verbatim for review.*
+
 ## Rubric map
 
 | Deliverable | Points | Where |
